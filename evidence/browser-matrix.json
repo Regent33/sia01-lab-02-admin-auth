@@ -1,0 +1,101 @@
+{
+  "rows": [
+    {
+      "id": "1",
+      "name": "Valid signup",
+      "result": "PASS",
+      "observed": "POST 302 to /login.php, \"Account created. You can now log in.\" admins 0 to 1, admin_signup events 1"
+    },
+    {
+      "id": "2",
+      "name": "Weak password / wrong domain",
+      "result": "PASS",
+      "observed": "weak: 200 \"Include at least one letter and one digit.\" domain: 200 \"Use a university admin address ending in @university.example.\" admins still 1"
+    },
+    {
+      "id": "3",
+      "name": "Duplicate signup",
+      "result": "PASS",
+      "observed": "200 \"That address is already registered. Try logging in or resetting the password.\" admins 1, stored hash unchanged true"
+    },
+    {
+      "id": "4",
+      "name": "Correct login",
+      "result": "PASS",
+      "observed": "POST 302 to /admin.php, login_success 1, session ID changed true"
+    },
+    {
+      "id": "5",
+      "name": "Wrong password",
+      "result": "PASS",
+      "observed": "200 \"Invalid email or password.\" logged in false, login_failure 0 to 1"
+    },
+    {
+      "id": "6",
+      "name": "Unknown email",
+      "result": "PASS",
+      "observed": "200 \"Invalid email or password.\" same text and status as case 5, logged in false"
+    },
+    {
+      "id": "7",
+      "name": "admin.php without login",
+      "result": "PASS",
+      "observed": "redirected to /login.php, \"Please log in to open the admin page.\""
+    },
+    {
+      "id": "8",
+      "name": "Forgot password, known address",
+      "result": "PASS",
+      "observed": "200 \"If an account exists for that address, a password reset link has been generated.\" reset rows 0 to 1, hash length 64, unused, expires in 30 min, raw token stored: no"
+    },
+    {
+      "id": "9",
+      "name": "Forgot password, unknown address",
+      "result": "PASS",
+      "observed": "200 same public message true, reset rows still 1, teaching link shown false"
+    },
+    {
+      "id": "10",
+      "name": "Valid reset",
+      "result": "PASS",
+      "observed": "POST 302, \"Password updated. Log in with your new password.\" hash changed true, used_at set true, old password rejected true, new password works true"
+    },
+    {
+      "id": "11",
+      "name": "Reuse the same reset link",
+      "result": "PASS",
+      "observed": "200 \"This reset link is invalid or has expired.\" hash unchanged true"
+    },
+    {
+      "id": "12",
+      "name": "Form without CSRF token",
+      "result": "PASS",
+      "observed": "HTTP 419, \"Request rejected: invalid or missing security token. Go back and reload the form.\" admins and audit rows unchanged"
+    },
+    {
+      "id": "13",
+      "name": "SQL injection in login email",
+      "result": "PASS",
+      "observed": "200 \"Invalid email or password.\" logged in false, admins 1, login_failure 2 to 3"
+    },
+    {
+      "id": "14",
+      "name": "Logout, then admin.php",
+      "result": "PASS",
+      "observed": "logout POST 302, admin.php sent me to /login.php, logout events 1"
+    },
+    {
+      "id": "15",
+      "name": "Expired reset link",
+      "result": "PASS",
+      "observed": "200 \"This reset link is invalid or has expired.\" hash unchanged true"
+    }
+  ],
+  "probes": {
+    "oldSessionStillOpenAfterReset": true,
+    "secondOutstandingLinkStillWorks": true,
+    "medianMsWrongPassword": "80",
+    "medianMsUnknownEmail": "27",
+    "schemaSqlStatus": 200
+  }
+}
